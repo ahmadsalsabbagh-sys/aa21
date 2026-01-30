@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ورشة تعرف ع نفس شبابي | المدرب أحمد الصباغ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- المتغيرات --- */
+        :root {
+            --main-orange: #ff7e00;
+            --glow-color: rgba(255, 126, 0, 0.7);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            overflow: hidden;
+            background-color: #000;
+            color: #fff;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* --- شاشة البدء (لضمان تشغيل الصوت) --- */
+        #start-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            z-index: 9999;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: opacity 1s ease;
+        }
+        
+        .start-btn {
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 700;
+            color: #fff;
+            background: transparent;
+            border: 2px solid var(--main-orange);
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--glow-color);
+            transition: all 0.3s ease;
+        }
+        
+        .start-btn:hover {
+            background: var(--main-orange);
+            box-shadow: 0 0 30px var(--glow-color);
+            transform: scale(1.1);
+        }
+
+        /* --- حاوية الوسائط --- */
+        #media-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            background: #000;
+        }
+
+        .media-item {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            will-change: transform, opacity;
+        }
+
+        /* --- تنسيقات عرض الفيديو والصور --- */
+        
+        /* الفيديو الطولي (يظهر كاملاً دون قص) */
+        .media-item.fit-contain {
+            object-fit: contain; 
+            background-color: #000; /* جوانب سوداء */
+        }
+
+        /* الفيديو العرضي والصور (ملء الشاشة) */
+        .media-item.fit-cover {
+            object-fit: cover;
+        }
+
+        /* صور الخلفية اللاحقة */
+        .media-item.is-image { object-position: center center; }
+        
+        /* فيديوهات الخلفية اللاحقة (تثبيت للأعلى) */
+        .media-item.is-bg-video { object-position: top center; object-fit: cover; }
+
+        .media-item.active { opacity: 1; z-index: 1; }
+        .zoom-effect { animation: zoomIn 6s linear forwards; }
+        @keyframes zoomIn { 0% { transform: scale(1); } 100% { transform: scale(1.15); } }
+
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.8) 100%);
+            z-index: -1;
+            opacity: 0; transition: opacity 2s; /* مخفية في الافتتاحية */
+        }
+        .overlay.active { opacity: 1; }
+
+        /* --- واجهة المستخدم (مخفية في البداية) --- */
+        .ui-element {
+            opacity: 0;
+            transition: opacity 2s ease;
+            visibility: hidden; /* لمنع التفاعل أثناء الاختفاء */
+        }
+        .ui-visible {
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+
+        /* --- الهيدر --- */
+        header {
+            position: absolute; top: 0; width: 100%;
+            padding: 20px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 100;
+        }
+
+        .logo-container {
+            width: 85px; height: 85px;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 50%;
+            border: 2px solid var(--main-orange);
+            box-shadow: 0 0 15px var(--glow-color), inset 0 0 10px var(--glow-color);
+            backdrop-filter: blur(4px);
+            padding: 5px;
+            transition: transform 0.3s ease;
+        }
+        .logo-container:hover { transform: scale(1.05); }
+        .logo-img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
+
+        .header-center {
+            font-size: 1.8rem; font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+            padding-bottom: 5px;
+        }
+        .text-white { color: #ffffff; }
+        .text-orange { color: var(--main-orange); }
+
+        /* --- المحتوى --- */
+        .main-content {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 50;
+            width: 90%; max-width: 900px;
+        }
+
+        .coach-name {
+            font-size: 3.5rem; font-weight: 900; margin-bottom: 10px; color: #fff;
+            text-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+        .coach-highlight { color: var(--main-orange); }
+
+        .workshop-container { display: inline-block; margin-bottom: 30px; }
+        .workshop-name {
+            font-size: 2.2rem; font-weight: 500; color: #fff;
+            background: rgba(255, 126, 0, 0.15); padding: 10px 30px;
+            border-radius: 50px; border: 1px solid rgba(255, 126, 0, 0.3); backdrop-filter: blur(5px);
+        }
+
+        /* --- المشغل --- */
+        .audio-player-container {
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 3px solid var(--main-orange);
+            border-radius: 20px;
+            padding: 20px 25px;
+            display: flex; flex-direction: column; align-items: center; gap: 15px;
+            width: 100%; max-width: 450px; margin: 0 auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        }
+
+        .audio-title { font-size: 1.1rem; font-weight: 500; color: #ddd; margin-bottom: 5px; }
+        .audio-title span { color: var(--main-orange); font-weight: 700; }
+
+        .controls-wrapper { display: flex; align-items: center; gap: 20px; width: 100%; }
+        .play-btn {
+            width: 55px; height: 55px;
+            background: var(--main-orange); color: #fff;
+            border: none; border-radius: 50%; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(255, 126, 0, 0.4);
+        }
+        .play-btn:hover { transform: scale(1.1); box-shadow: 0 0 25px rgba(255, 126, 0, 0.6); }
+
+        .timeline-container { flex-grow: 1; display: flex; flex-direction: column; gap: 5px; }
+        .time-display { display: flex; justify-content: space-between; font-size: 0.85rem; color: #ccc; font-weight: 500; }
+
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; cursor: pointer; }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.2); border-radius: 5px; }
+        input[type=range]::-webkit-slider-thumb { height: 16px; width: 16px; border-radius: 50%; background: var(--main-orange); -webkit-appearance: none; margin-top: -5px; box-shadow: 0 0 10px rgba(255, 126, 0, 0.8); }
+
+        @media (max-width: 768px) {
+            header { padding: 15px; }
+            .header-center { font-size: 1.2rem; }
+            .logo-container { width: 60px; height: 60px; }
+            .coach-name { font-size: 2.5rem; }
+            .workshop-name { font-size: 1.3rem; }
+            .controls-wrapper { flex-direction: column; gap: 15px; }
+            .timeline-container { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- شاشة البداية -->
+    <div id="start-screen">
+        <button class="start-btn" onclick="startWorkshop()">ابدأ العرض</button>
+    </div>
+
+    <div id="media-container"></div>
+    <div class="overlay" id="bgOverlay"></div>
+
+    <header class="ui-element" id="mainHeader">
+        <div class="logo-container logo-right">
+            <img src="https://a.top4top.io/p_3655mnvzb1.png" alt="شعار يمين" class="logo-img">
+        </div>
+        <div class="header-center">
+            <span class="text-white">نفس</span> <span class="text-orange">شبابي</span>
+        </div>
+        <div class="logo-container logo-left">
+            <img src="https://e.top4top.io/p_3642uq0wj1.png" alt="شعار يسار" class="logo-img">
+        </div>
+    </header>
+
+    <main class="main-content ui-element" id="mainContent">
+        <h1 class="coach-name">المدرب <span class="coach-highlight">أحمد الصباغ</span></h1>
+        <div class="workshop-container">
+            <h2 class="workshop-name">ورشة <span class="text-orange">تعرف ع نفس شبابي</span></h2>
+        </div>
+
+        <div class="audio-player-container">
+            <div class="audio-title"><span>نفس شبابي</span> و أحمد_الصباغ</div>
+            <div class="controls-wrapper">
+                <button id="playBtn" class="play-btn">
+                    <svg style="margin-left:3px" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M8 5V19L19 12L8 5Z" fill="currentColor"/>
+                    </svg>
+                </button>
+                <div class="timeline-container">
+                    <input type="range" id="seekSlider" max="100" value="0">
+                    <div class="time-display">
+                        <span id="currentTime">0:00</span>
+                        <span id="duration">0:00</span>
+                    </div>
+                </div>
+            </div>
+            <audio id="audioElement">
+                <source src="https://j.top4top.io/m_3682i4ei61.mp3" type="audio/mpeg">
+            </audio>
+        </div>
+    </main>
+
+    <script>
+        // --- تكوين الوسائط ---
+        
+        // 1. الافتتاحية (مع خصائص العرض والصوت)
+        const introMediaData = [
+            { 
+                src: 'https://j.top4top.io/m_3682i0fzz1.mp4', 
+                fit: 'fit-contain' // بالطول: يظهر كاملاً
+            },
+            { 
+                src: 'https://a.top4top.io/m_3682mk11k1.mp4', 
+                fit: 'fit-cover'   // بالعرض: يملأ الشاشة
+            }
+        ];
+
+        // 2. الخلفيات المتكررة (صامتة)
+        const loopMediaData = [
+            { type: 'image', src: 'https://b.top4top.io/p_3682666rw1.jpeg', duration: 5000 },
+            { type: 'video', src: 'https://l.top4top.io/m_3682c3i741.mp4' },
+            { type: 'image', src: 'https://d.top4top.io/p_3682m4xg61.jpeg', duration: 5000 },
+            { type: 'video', src: 'https://j.top4top.io/m_3682zr6s31.mp4' },
+            { type: 'video', src: 'https://k.top4top.io/m_3682nj8p31.mp4' },
+            { type: 'video', src: 'https://a.top4top.io/m_3682ruvv71.mp4' }
+        ];
+
+        const container = document.getElementById('media-container');
+        
+        // تهيئة العناصر في الصفحة
+        function initSystem() {
+            // إنشاء عناصر الافتتاحية
+            introMediaData.forEach((item, index) => {
+                const video = document.createElement('video');
+                video.src = item.src;
+                video.muted = false; // صوت مفعل
+                video.playsInline = true;
+                video.preload = 'auto';
+                video.className = `media-item ${item.fit}`; // إضافة كلاس التنسيق (بالطول/بالعرض)
+                video.id = `intro-${index}`;
+                container.appendChild(video);
+            });
+
+            // إنشاء عناصر اللوب
+            loopMediaData.forEach((item, index) => {
+                let element;
+                if (item.type === 'image') {
+                    element = document.createElement('img');
+                    element.src = item.src;
+                    element.classList.add('media-item', 'is-image', 'fit-cover');
+                } else {
+                    element = document.createElement('video');
+                    element.src = item.src;
+                    element.muted = true; // صامت
+                    element.playsInline = true;
+                    element.preload = 'auto';
+                    element.classList.add('media-item', 'is-bg-video');
+                }
+                element.id = `loop-${index}`;
+                container.appendChild(element);
+            });
+        }
+
+        // --- دالة زر البدء ---
+        function startWorkshop() {
+            const startScreen = document.getElementById('start-screen');
+            startScreen.style.opacity = '0';
+            setTimeout(() => { startScreen.style.display = 'none'; }, 1000);
+            
+            // بدء الفيديو الأول
+            playIntro(0);
+        }
+
+        // تشغيل الافتتاحية
+        function playIntro(index) {
+            if (index >= introMediaData.length) {
+                endIntroAndStartLoop();
+                return;
+            }
+
+            // إخفاء السابق
+            if (index > 0) {
+                const prev = document.getElementById(`intro-${index - 1}`);
+                if (prev) {
+                    prev.classList.remove('active');
+                    prev.pause(); // إيقاف الصوت للصورة السابقة
+                }
+            }
+
+            const currentVideo = document.getElementById(`intro-${index}`);
+            currentVideo.classList.add('active');
+            
+            currentVideo.play().then(() => {
+                currentVideo.onended = () => { playIntro(index + 1); };
+            }).catch(e => {
+                console.error("خطأ في التشغيل:", e);
+                // محاولة الانتقال للتالي في حال الخطأ
+                playIntro(index + 1);
+            });
+        }
+
+        // الانتقال للوضع الرئيسي
+        function endIntroAndStartLoop() {
+            // إخفاء آخر فيديو افتتاحية وإسكاته
+            const lastIntro = document.getElementById(`intro-${introMediaData.length - 1}`);
+            if (lastIntro) {
+                lastIntro.classList.remove('active');
+                lastIntro.pause();
+            }
+
+            // إظهار الواجهة والخلفية الداكنة
+            document.getElementById('bgOverlay').classList.add('active');
+            document.getElementById('mainHeader').classList.add('ui-visible');
+            document.getElementById('mainContent').classList.add('ui-visible');
+
+            playMainLoop(0);
+        }
+
+        // تشغيل اللوب
+        function playMainLoop(index) {
+            // تنظيف
+            loopMediaData.forEach((_, i) => {
+                const el = document.getElementById(`loop-${i}`);
+                el.classList.remove('active');
+                el.classList.remove('zoom-effect');
+                if(el.tagName === 'VIDEO') { el.pause(); el.currentTime = 0; }
+            });
+
+            const currentMedia = document.getElementById(`loop-${index}`);
+            currentMedia.classList.add('active');
+            const itemData = loopMediaData[index];
+            const nextIndex = (index + 1) % loopMediaData.length;
+
+            if (itemData.type === 'image') {
+                currentMedia.classList.add('zoom-effect');
+                setTimeout(() => { playMainLoop(nextIndex); }, itemData.duration);
+            } else if (itemData.type === 'video') {
+                const playPromise = currentMedia.play();
+                if (playPromise !== undefined) {
+                    playPromise.then(_ => {
+                        currentMedia.onended = () => { playMainLoop(nextIndex); };
+                    }).catch(() => { setTimeout(() => playMainLoop(nextIndex), 1000); });
+                }
+            }
+        }
+
+        // --- المشغل الصوتي للمحاضرة ---
+        const playBtn = document.getElementById('playBtn');
+        const audio = document.getElementById('audioElement');
+        const seekSlider = document.getElementById('seekSlider');
+        const currentTimeEl = document.getElementById('currentTime');
+        const durationEl = document.getElementById('duration');
+        let isPlaying = false;
+
+        const formatTime = (time) => {
+            const minutes = Math.floor(time / 60);
+            const seconds = Math.floor(time % 60);
+            return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        }
+
+        audio.addEventListener('loadedmetadata', () => {
+            durationEl.textContent = formatTime(audio.duration);
+            seekSlider.max = Math.floor(audio.duration);
+        });
+
+        playBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                audio.pause();
+                playBtn.innerHTML = '<svg style="margin-left:3px" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 5V19L19 12L8 5Z" fill="currentColor"/></svg>';
+            } else {
+                audio.play();
+                playBtn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 4H6V20H10V4Z" fill="currentColor"/><path d="M18 4H14V20H18V4Z" fill="currentColor"/></svg>';
+            }
+            isPlaying = !isPlaying;
+        });
+
+        audio.addEventListener('timeupdate', () => {
+            seekSlider.value = Math.floor(audio.currentTime);
+            currentTimeEl.textContent = formatTime(audio.currentTime);
+            if(audio.duration && !isNaN(audio.duration)) {
+                 durationEl.textContent = formatTime(audio.duration);
+                 seekSlider.max = Math.floor(audio.duration);
+            }
+        });
+
+        seekSlider.addEventListener('input', () => {
+            currentTimeEl.textContent = formatTime(seekSlider.value);
+            audio.currentTime = seekSlider.value;
+        });
+
+        audio.onended = () => {
+            isPlaying = false;
+            playBtn.innerHTML = '<svg style="margin-left:3px" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 5V19L19 12L8 5Z" fill="currentColor"/></svg>';
+            seekSlider.value = 0;
+            currentTimeEl.textContent = "0:00";
+        };
+
+        // التشغيل عند التحميل
+        window.addEventListener('load', initSystem);
+    </script>
+</body>
+</html>
